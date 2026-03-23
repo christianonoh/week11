@@ -6,15 +6,15 @@ export function calculateWinner(squares) {
   ]
   for (const [a, b, c] of lines) {
     if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
-      return squares[a]
+      return { winner: squares[a], line: [a, b, c] }
     }
   }
   return null
 }
 
 export function getStatus(squares, xIsNext) {
-  const winner = calculateWinner(squares)
-  if (winner) return 'Winner: ' + winner
+  const result = calculateWinner(squares)
+  if (result) return 'Winner: ' + result.winner
   if (squares.every(Boolean)) return "It's a draw!"
   return 'Next player: ' + (xIsNext ? 'X' : 'O')
 }

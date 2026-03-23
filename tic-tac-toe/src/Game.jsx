@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Board from './Board'
+import { calculateWinner } from './utils'
 
 export default function Game() {
   const [history, setHistory] = useState([Array(9).fill(null)])
@@ -7,10 +8,17 @@ export default function Game() {
   const xIsNext = currentMove % 2 === 0
   const currentSquares = history[currentMove]
 
+  const isGameOver = !!calculateWinner(currentSquares) || currentSquares.every(Boolean)
+
   function handlePlay(nextSquares) {
     const nextHistory = [...history.slice(0, currentMove + 1), nextSquares]
     setHistory(nextHistory)
     setCurrentMove(nextHistory.length - 1)
+  }
+
+  function handleRestart() {
+    setHistory([Array(9).fill(null)])
+    setCurrentMove(0)
   }
 
   function jumpTo(nextMove) {
@@ -18,21 +26,28 @@ export default function Game() {
   }
 
   const moves = history.map((_, move) => {
-    const description = move > 0 ? 'Go to move #' + move : 'Go to game start'
+    const label = move > 0 ? `Move ${move}` : 'Start'
     return (
       <li key={move}>
-        <button onClick={() => jumpTo(move)}>{description}</button>
+        <button
+          className={move === currentMove ? 'active' : ''}
+          onClick={() => jumpTo(move)}
+        >
+          {label}
+        </button>
       </li>
     )
   })
 
   return (
     <div className="game">
+      <h1>Tic Tac Toe</h1>
       <div className="game-board">
         <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay} />
       </div>
       <div className="game-info">
-        <ol>{moves}</ol>
+        <h2>History</h2>
+        <ol className="moves">{moves}</ol>
       </div>
     </div>
   )
